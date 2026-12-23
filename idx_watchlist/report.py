@@ -163,6 +163,8 @@ def header_lines(
     lines += [
         "",
         f"Regression training: {model.training_rows} rows over {model.training_days} days",
+        f"Left out of training, missing a ratio: {model.missing_ratio}",
+        f"Left out of training, no next-day target: {model.missing_target}",
     ]
     if model.skipped_reason:
         lines.append(f"Regression skipped: {model.skipped_reason}")

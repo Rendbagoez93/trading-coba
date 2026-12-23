@@ -30,6 +30,9 @@ class ModelResult:
     training_rows: int
     training_days: int
     skipped_reason: str | None  # why there are no predictions
+    # Past rows that passed both stages but cannot train. Each is counted once.
+    missing_ratio: int = 0
+    missing_target: int = 0  # all five ratios are there
 
 
 def predict(rows: pd.DataFrame, day: date, s: Settings) -> ModelResult:
@@ -39,17 +42,22 @@ def predict(rows: pd.DataFrame, day: date, s: Settings) -> ModelResult:
     blank input gets no prediction.
     """
     inputs = list(FEATURE_COLUMNS)
-    training = rows[
-        (rows["date"] < day)
-        & rows["passed_screen"]
-        & rows["passed_volatility"]
-        & rows[[*inputs, "target"]].notna().all(axis=1)
-    ]
+    past = rows[(rows["date"] < day) & rows["passed_screen"] & rows["passed_volatility"]]
+    no_ratio = past[inputs].isna().any(axis=1)
+    no_target = ~no_ratio & past["target"].isna()
+    training = past[~no_ratio & ~no_target]
     ranked = rank_candidates(rows, day)
     today = ranked[ranked[inputs].notna().all(axis=1)]
 
     def result(predictions: pd.DataFrame, skipped_reason: str | None = None) -> ModelResult:
-        return ModelResult(predictions, len(training), training["date"].nunique(), skipped_reason)
+        return ModelResult(
+            predictions,
+            len(training),
+            training["date"].nunique(),
+            skipped_reason,
+            missing_ratio=int(no_ratio.sum()),
+            missing_target=int(no_target.sum()),
+        )
 
     nothing = pd.DataFrame(columns=list(PREDICTION_COLUMNS))
     if len(training) < MIN_TRAINING_ROWS:

@@ -150,6 +150,65 @@ def test_a_past_row_with_a_blank_is_not_used(column):
     assert_same_as_base(run(training_rows() + [blank] + today_rows()))
 
 
+def left_out_rows() -> list[dict]:
+    """Past rows that passed both stages and cannot be used: two lack a ratio, one a target."""
+    return [
+        model_row("NRAT", DAY_1, ZEROS, 10.0, ret=np.nan),
+        model_row("BOTH", DAY_1, ZEROS, foreign_flow=np.nan),  # counted once, as a ratio
+        model_row("NTAR", DAY_2, ZEROS),
+    ]
+
+
+def test_no_row_is_left_out_when_every_past_row_is_complete():
+    result = run(training_rows() + today_rows())
+
+    assert (result.missing_ratio, result.missing_target) == (0, 0)
+
+
+def test_left_out_rows_are_counted_once_each():
+    result = run(training_rows() + left_out_rows() + today_rows())
+
+    assert_same_as_base(result)
+    assert (result.missing_ratio, result.missing_target) == (2, 1)
+
+
+@pytest.mark.parametrize("column", FEATURE_COLUMNS)
+def test_a_blank_in_any_ratio_is_counted(column):
+    blank = model_row("BLNK", DAY_1, ZEROS, 10.0, **{column: np.nan})
+
+    result = run(training_rows() + [blank] + today_rows())
+
+    assert (result.missing_ratio, result.missing_target) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    ("day", "changes"),
+    [
+        (DAY_1, {"passed_screen": False}),
+        (DAY_1, {"passed_volatility": False}),
+        (DAY, {}),
+        (LATER, {}),
+    ],
+    ids=["failed stage 1", "failed stage 2", "forecast day", "later"],
+)
+def test_only_past_candidates_are_counted_as_left_out(day, changes):
+    rows = [
+        model_row("NRAT", day, ZEROS, 10.0, ret=np.nan, **changes),
+        model_row("NTAR", day, ZEROS, **changes),
+    ]
+
+    result = run(training_rows() + today_rows() + rows)
+
+    assert (result.missing_ratio, result.missing_target) == (0, 0)
+
+
+def test_left_out_rows_are_counted_when_the_regression_is_skipped():
+    result = run(training_rows(6) + left_out_rows() + today_rows())
+
+    assert_skipped(result, "6 training rows, at least 7 are needed")
+    assert (result.missing_ratio, result.missing_target) == (2, 1)
+
+
 def test_no_candidates_today():
     result = run(training_rows())
 

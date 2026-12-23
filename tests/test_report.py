@@ -330,7 +330,9 @@ def test_header_lines_report_everything_in_order():
         (False, True, "value below minimum; frequency below minimum"),
     )
     ranked = ranked_table(ranked_row("AAAA", 1), ranked_row("BBBB", 2, ret=np.nan))
-    model = model_result(("AAAA", 0.01, 0.005, 1))
+    model = dataclasses.replace(
+        model_result(("AAAA", 0.01, 0.005, 1)), missing_ratio=12, missing_target=3
+    )
 
     lines = [" ".join(line.split()) for line in header_lines(loaded, rows, ranked, model, SETTINGS)]
 
@@ -350,10 +352,17 @@ def test_header_lines_report_everything_in_order():
         "frequency below minimum 1",
         "volatility below minimum 1",
         "Regression training: 190 rows over 3 days",
+        "Left out of training, missing a ratio: 12",
+        "Left out of training, no next-day target: 3",
         "Ranked stocks with no prediction: 1",
     ]
     found = [line for line in lines if line in expected]
     assert sorted(found) == sorted(expected)
+    training = lines.index("Regression training: 190 rows over 3 days")
+    assert lines[training + 1 : training + 3] == [
+        "Left out of training, missing a ratio: 12",
+        "Left out of training, no next-day target: 3",
+    ]
     in_order = ["Data date:", "Forecast date:", "Label:", "ARB", "Holidays", "Remarks"]
     in_order += ["Load warnings", "Dropped at load", "Rows on", "Rejected", "Regression"]
     positions = [next(i for i, line in enumerate(lines) if text in line) for text in in_order]
@@ -371,6 +380,9 @@ def test_header_lines_give_the_reason_the_regression_was_skipped():
 
     assert "Regression skipped: 6 training rows, at least 7 are needed" in lines
     assert "Ranked stocks with no prediction: 1" in lines
+    # Zero counts are shown too.
+    assert "Left out of training, missing a ratio: 0" in lines
+    assert "Left out of training, no next-day target: 0" in lines
 
 
 def test_header_lines_warn_when_the_limits_have_expired():

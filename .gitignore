@@ -9,6 +9,11 @@ wheels/
 # Virtual environments
 .venv
 
+# Tool caches and scratch files
+.pytest_cache/
+.ruff_cache/
+.superpowers/
+
 # Project data and output
 data/raw/
 output/

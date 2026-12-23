@@ -517,7 +517,7 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
 
 **Goal:** show that the PRD section 8 criteria for 7 days are met. No new features.
 
-- [ ] Run `check`, `score`, then `run`, in the order of workflow section 2. All exit 0. `score` has nothing to do unless an earlier watchlist exists.
+- [x] Run `check`, `score`, then `run`, in the order of workflow section 2. All exit 0. `score` has nothing to do unless an earlier watchlist exists.
 
 | PRD section 8 criterion | Evidence |
 |---|---|
@@ -527,15 +527,28 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
 | Hand-checked calculations match | Next step |
 | Not shown as reliable | `PIPELINE TEST` and `Special-status filter not applied` on the console and in the CSV |
 
-- [ ] For the first, fifth and tenth picks, `coder` lists the raw values read from the files. You or `reviewer` recalculate these with a calculator and compare:
+- [x] For the first, fifth and tenth picks, `coder` lists the raw values read from the files. You or `reviewer` recalculate these with a calculator and compare:
   - return, range, close position and foreign flow
   - volume surge and volatility, from the stock's daily rows
   - break-even, ARA and ARB
-- [ ] Add up one pick's screener score by hand from its four percentile ranks.
-- [ ] Look-ahead on real data: load a temporary copy of the first 6 files, then all 7. The ratios, volatility and pass flags up to 21 Dec are identical. Targets for 21 Dec differ, as they should.
-- [ ] Confirm that `data/raw` is unchanged by comparing file hashes from before and after.
-- [ ] `reviewer` reviews the whole project against section 5 and the rules in section 1.
+- [x] Add up one pick's screener score by hand from its four percentile ranks.
+- [x] Look-ahead on real data: load a temporary copy of the first 6 files, then all 7. The ratios, volatility and pass flags up to 21 Dec are identical. Targets for 21 Dec differ, as they should.
+- [x] Confirm that `data/raw` is unchanged by comparing file hashes from before and after.
+- [x] `reviewer` reviews the whole project against section 5 and the rules in section 1.
 - [ ] When the 23 Dec file arrives, run `check`, `score` and `run`. Each of the 10 picks gets one scorecard row.
+
+**Results, 23 December 2026**
+
+- `check`, `score` and `run` exit 0 on the 7 files. `score` reports 10 picks waiting.
+- ASPR, CUAN and DSSA (picks 1, 5 and 10) were recalculated from the raw files without the tool's code. Every value the CSVs hold matches. ASPR's screener score is (50 + 54 + 33 + 53) / (4 × 56) = 0.848214.
+- `data/raw` hashes are the same before and after.
+- Fixed after the review: `run` now counts past rows left out of training (166 missing a ratio, 3 with no next-day target).
+
+**Remaining differences**
+
+- The last box waits for the 23 December file.
+- Volume surge is not adjusted for share splits. PRDA on 18 Dec looks like a 1:5 split (inferred from the price): its surge is 9.69, and about 1.94 if adjusted. No ranked stock is affected today.
+- `test_project_config_loads` asserts `valid_until` 2026-12-31, so the update in section 6 makes one test fail.
 
 **Exit:** every box is ticked, and remaining differences are listed for you.
 

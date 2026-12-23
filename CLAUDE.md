@@ -11,10 +11,10 @@ Read docs/prd-overview.md, docs/tech-doc.md and docs/workflow.md before changing
 - Check data: uv run python -m idx_watchlist check
 - Score earlier picks: uv run python -m idx_watchlist score
 - Run: uv run python -m idx_watchlist run
-
 ## Status
 Phases 0 to 6 of docs/planning.md are built, including the `check`, `score` and `run`
-commands used by /daily-run. Phase 7, the final verification, is not done.
+commands used by /daily-run. In Phase 7, the final verification, every step is done
+except the last: scoring the picks once the 23 Dec file arrives.
 
 ## Hard rules
 - Use uv for packages. Do not use pip directly or edit uv.lock by hand.
