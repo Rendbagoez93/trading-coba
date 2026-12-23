@@ -76,7 +76,6 @@ The build uses the default until you answer. "Blocks" names work that cannot be 
 | Q13 | How few training rows are too few? | None | Skip the regression below 7 rows, because it estimates 6 numbers. This is a mathematical minimum, not a sign of quality |
 | Q14 | PRD section 8 compares picks with the average of **all** passing stocks, but the watchlist keeps only 10. Should `run` also save every passing stock each day? | Starting the 40-day count | Not saved. It can be recalculated from the raw files if the config has not changed. Saving it daily would be safer evidence |
 | Q15 | What does each `Remarks` position mean (SE-00013/BEI/11-2026)? What are your actual fee rates? | Relying on picks | Filter not applied, and every watchlist says so. Default fees |
-| Q16 | May we commit the scaffold and each finished phase, and delete the leftover `main.py`? Commit to `master`, or rename it to `main`? `CLAUDE.md` mentions a `.agents/` folder that does not exist: add it, or drop the mention? | Phase 0 | No commits, no deletions, no renames |
 
 ### Choices the docs leave to the builder
 
@@ -118,13 +117,13 @@ IDX columns keep their original names. All ratios and returns are fractions (0.0
 
 ## Phase 0: Baseline
 
-**Goal:** a known starting point. **Files:** none, unless Q16 is answered.
+**Goal:** a known starting point. **Files:** none.
 
-- [ ] Run `uv sync`, then `uv lock --check`. Both succeed.
-- [ ] Run `uv run ruff check .`. It passes.
-- [ ] Run `uv run pytest`. It reports no tests collected, which is expected at this point.
-- [ ] Run `git status --short`. Nothing under `data/raw` or `output` is listed.
-- [ ] If you agree in Q16: delete `main.py` and make the first commit.
+- [x] Run `uv sync`, then `uv lock --check`. Both succeed.
+- [x] Run `uv run ruff check .`. It passes.
+- [x] Run `uv run pytest`. It reports no tests collected, which is expected at this point.
+- [x] Run `git status --short`. Nothing under `data/raw` or `output` is listed.
+- [x] Delete `main.py` and make the first commit.
 
 **Exit:** the four commands give the results above.
 
@@ -165,14 +164,14 @@ def price_limits(close: int, forecast_date: date, s: Settings) -> tuple[int, int
 
 **Watch for:** calculate prices with `Decimal`, not floats. With floats, an exact limit such as 186 can become 186.00000000000003 and round up to 187. The tick is chosen from the **resulting** price, not the starting price.
 
-- [ ] Write the config tests:
+- [x] Write the config tests:
   - The project's `config.toml` loads, with `capital_idr` 1,000,000 and `limits_valid_until` 2026-12-31.
   - A missing `[fees]` section, `buy_pct = -1`, `lot_size = 0` and `ewma_lambda = 1.5` each raise `ConfigError` naming the key.
   - Tiers or ticks out of ascending order raise `ConfigError`.
   - A tier with both `arb_pct` and `arb_idr`, or neither, raises `ConfigError`. The same holds for ARA.
   - `exclude_symbols = [" goto "]` loads as `("GOTO",)`, so a hand-typed code still excludes the stock.
-- [ ] See them fail, then write `config.py`.
-- [ ] Write the pricing tests from these tables:
+- [x] See them fail, then write `config.py`.
+- [x] Write the pricing tests from these tables:
 
 | Function | Input | Expected | Working |
 |---|---|---|---|
@@ -199,7 +198,7 @@ def price_limits(close: int, forecast_date: date, s: Settings) -> tuple[int, int
 | 5,025 | 6,025 | 4,680 | 6,030 down with tick 25, 4,673.25 up with tick 10 |
 
   - Forecast date 2026-12-31 returns limits. 2027-01-01 returns `None`.
-- [ ] See them fail, then write `pricing.py`.
+- [x] See them fail, then write `pricing.py`.
 
 **Exit:** `uv run pytest tests/test_config.py tests/test_pricing.py` passes, and `uv run ruff check .` is clean.
 
@@ -242,14 +241,14 @@ Required columns: `Kode Saham`, `Remarks`, `Sebelumnya`, `Open Price`, `Tanggal 
 - `__main__.py` must pass the return value of `main()` on as the exit code.
 - Fixture `.xlsx` files are written to a temporary folder by the builders, so no binary files are committed.
 
-- [ ] Write the date tests: `14 Des 2026` gives 2026-12-14, `4 Jan 2027` gives 2027-01-04, `3 Mei 2027` gives 2027-05-03. `14 Xyz 2026` raises `DataError` containing that text.
-- [ ] Write the tests for problems that stop the run (`DataError`):
+- [x] Write the date tests: `14 Des 2026` gives 2026-12-14, `4 Jan 2027` gives 2027-01-04, `3 Mei 2027` gives 2027-05-03. `14 Xyz 2026` raises `DataError` containing that text.
+- [x] Write the tests for problems that stop the run (`DataError`):
   - No `Frekuensi` column: the message names the column and file.
   - The same code twice in one file: the message names the code.
   - Two files with the same date: the message names both files.
   - A blank `Volume`: the message names the file and column.
   - An empty folder: the message names the folder.
-- [ ] Write the tests for warnings and drops:
+- [x] Write the tests for warnings and drops:
 
 | Made-up case | Expected |
 |---|---|
@@ -264,10 +263,10 @@ Required columns: `Kode Saham`, `Remarks`, `Sebelumnya`, `Open Price`, `Tanggal 
 | 40 codes on two days, 3 mismatches (7.5%) | `gaps` holds the later date, with a warning |
 | Position 3 is `M` on day 1 and `X` on day 2 | Position 3 lists `M` and `X`, with `X` new on the latest date |
 
-- [ ] See them fail, then write `load.py`.
-- [ ] Write the CLI tests: `check` returns 0 on good files and on files with warnings only, 1 on a `DataError` with the message and no traceback, and 1 on a `ConfigError`.
-- [ ] See them fail, then add `check` to `cli.py`. It prints rows per date, drops by reason, rows without an open price, warnings and the `Remarks` table. It states that `Remarks` is not decoded.
-- [ ] Run `check` on the 7 real files and compare:
+- [x] See them fail, then write `load.py`.
+- [x] Write the CLI tests: `check` returns 0 on good files and on files with warnings only, 1 on a `DataError` with the message and no traceback, and 1 on a `ConfigError`.
+- [x] See them fail, then add `check` to `cli.py`. It prints rows per date, drops by reason, rows without an open price, warnings and the `Remarks` table. It states that `Remarks` is not decoded.
+- [x] Run `check` on the 7 real files and compare:
 
 | Item | Expected |
 |---|---|
