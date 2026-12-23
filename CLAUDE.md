@@ -9,13 +9,12 @@ Read docs/prd-overview.md, docs/tech-doc.md and docs/workflow.md before changing
 - Lint: uv run ruff check .
 - Format: uv run ruff format .
 - Check data: uv run python -m idx_watchlist check
-- Run (not built yet, Phase 6): uv run python -m idx_watchlist run
+- Score earlier picks: uv run python -m idx_watchlist score
+- Run: uv run python -m idx_watchlist run
 
 ## Status
-Phases 0 to 5 of docs/planning.md are built: config, pricing, load with the `check`
-command, features, screen, volatility and model. report.py, scorecard.py and the `run`
-and `score` commands are not built yet (Phase 6), so /daily-run does not work.
-Phase 7 is the final verification.
+Phases 0 to 6 of docs/planning.md are built, including the `check`, `score` and `run`
+commands used by /daily-run. Phase 7, the final verification, is not done.
 
 ## Hard rules
 - Use uv for packages. Do not use pip directly or edit uv.lock by hand.

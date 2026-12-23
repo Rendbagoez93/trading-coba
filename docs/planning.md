@@ -74,7 +74,7 @@ The build uses the default until you answer. "Blocks" names work that cannot be 
 | Q11 | May `score` and `run` be repeated? | None | `score` skips a pick already recorded (same data date and code). `run` replaces only the watchlist for the latest data date |
 | Q12 | What if the file for the day after a pick is missing? | None | Leave the pick unscored and warn. It is scored once the missing file is added |
 | Q13 | How few training rows are too few? | None | Skip the regression below 7 rows, because it estimates 6 numbers. This is a mathematical minimum, not a sign of quality |
-| Q14 | PRD section 8 compares picks with the average of **all** passing stocks, but the watchlist keeps only 10. Should `run` also save every passing stock each day? | Starting the 40-day count | Not saved. It can be recalculated from the raw files if the config has not changed. Saving it daily would be safer evidence |
+| Q14 | PRD section 8 compares picks with the average of **all** passing stocks, but the watchlist keeps only 10. Should `run` also save every passing stock each day? | Starting the 40-day count | Answered 23 December: yes. `run` saves every ranked stock in `ranked_YYYY-MM-DD.csv` |
 | Q15 | What does each `Remarks` position mean (SE-00013/BEI/11-2026)? What are your actual fee rates? | Relying on picks | Filter not applied, and every watchlist says so. Default fees |
 
 ### Choices the docs leave to the builder
@@ -438,11 +438,18 @@ WATCHLIST_COLUMNS: tuple[str, ...]
 def next_weekday(day: date) -> date
 def build_watchlist(ranked: pd.DataFrame, model: ModelResult, data_date: date,
                     file_count: int, s: Settings) -> pd.DataFrame
-def header_lines(data_date: date, file_count: int, model: ModelResult, s: Settings) -> list[str]
+def build_ranked(ranked: pd.DataFrame, model: ModelResult, data_date: date,
+                 file_count: int, s: Settings) -> pd.DataFrame    # every ranked stock
+def header_lines(loaded: LoadResult, rows: pd.DataFrame, ranked: pd.DataFrame,
+                 model: ModelResult, s: Settings) -> list[str]    # every line before the table
+def table_lines(table: pd.DataFrame) -> list[str]
 def write_watchlist(table: pd.DataFrame, data_date: date, s: Settings) -> Path
+def write_ranked(table: pd.DataFrame, data_date: date, s: Settings) -> Path
 
 # scorecard.py
+SCORECARD_COLUMNS: tuple[str, ...]
 def read_watchlists(output_dir: Path) -> pd.DataFrame
+def read_scorecard(output_dir: Path) -> pd.DataFrame
 def score_picks(picks: pd.DataFrame, loaded: LoadResult, recorded: pd.DataFrame,
                 s: Settings) -> tuple[pd.DataFrame, list[str]]     # new rows, warnings
 def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
@@ -454,7 +461,20 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
 
 `label` is stored in every row because a CSV has no place for a heading. Pipeline-test picks must stay recognisable later.
 
-- [ ] Write the report tests:
+**Decided on 23 December 2026**
+
+- `run` also writes `output/ranked_YYYY-MM-DD.csv`: every ranked stock, with the watchlist columns. It is written before the watchlist, and `score` does not read it.
+- CSV files are comma separated with a decimal point, in UTF-8.
+- `run` also prints the load warnings and the rows dropped at load, by reason.
+- The ARB (Q1) and holiday (Q2) notes are printed on the console only. A CSV with no stocks has only its header.
+- Short history is shown by `label`, not repeated in `warnings`.
+- `score` uses the next file date even after a holiday, unless that date is in `gaps`.
+- A pick whose next-day row was dropped for `negative volume` is not recorded. `score` warns about it.
+- A damaged CSV, or one saved again in another format, stops `score` with the file named.
+- `score` uses the fees in `config.toml` at the time it runs.
+- A repeated `run` replaces the files for that data date.
+
+- [x] Write the report tests:
   - `next_weekday`: Tue 22 Dec gives 23 Dec, Fri 18 Dec gives 21 Dec, Thu 31 Dec gives 1 Jan 2027.
   - A close of 1,045 gives break-even 1,050, ARA 1,305 and ARB 975.
   - Data date 31 Dec 2026: both limits are blank, with a warning about the expiry.
@@ -465,8 +485,8 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
   - Regression skipped: its columns are blank and the header gives the reason.
   - A ranked stock missing from `model.predictions` (a blank `ret` or `day_range`): it stays in screener order, its regression columns are blank, it gets a warning, and the header counts such stocks.
   - No stocks: the CSV has only the header.
-- [ ] See them fail, then write `report.py`.
-- [ ] Write the scorecard tests:
+- [x] See them fail, then write `report.py`.
+- [x] Write the scorecard tests:
 
 | Pick on day 1, then on day 2 | Expected |
 |---|---|
@@ -478,16 +498,16 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
 | `score` run twice | The second run adds no rows |
 
   - An empty watchlist file and an empty output folder cause no error.
-- [ ] See them fail, then write `scorecard.py`.
-- [ ] Write the CLI tests with 7 made-up daily files:
+- [x] See them fail, then write `scorecard.py`.
+- [x] Write the CLI tests with 7 made-up daily files:
   - `run` returns 0, writes one watchlist named after the last file's date, and prints `PIPELINE TEST`.
   - `run` when every stock is rejected returns 0 and prints counts per reason.
   - `score` with no earlier picks returns 0 and says there is nothing to score.
   - `run` with 6 files, adding a seventh, then `score`: one scorecard row per pick.
   - A missing column makes `run` return 1 without writing a watchlist.
   - An output file that cannot be written, for example because it is open in Excel, returns 1 with a clear message.
-- [ ] See them fail, then add `run` and `score`. `run` does not call `score`, and creates `output/` if needed.
-- [ ] `run` prints, in order: data date, forecast date, label, notes (Q1, Q2 and Q15), rows left after each stage, rejection counts, training rows and days, then the table.
+- [x] See them fail, then add `run` and `score`. `run` does not call `score`, and creates `output/` if needed.
+- [x] `run` prints, in order: data date, forecast date, label, notes (Q1, Q2 and Q15), rows left after each stage, rejection counts, training rows and days, then the table.
 
 **Exit:** `uv run pytest` and `uv run ruff check .` pass. `uv run python -m idx_watchlist run` exits 0 and writes `output/watchlist_2026-12-22.csv` with 10 rows.
 
@@ -537,4 +557,5 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
 - Tech-doc section 4: add `test_config.py`, `test_report.py`, `test_scorecard.py`, `test_cli.py` and `tests/fixtures/builders.py`.
 - Workflow section 5: add the 5% gap threshold (Q8).
 - Workflow section 7: add the extra problems that stop a run (Q7).
+- PRD section 7 and tech-doc section 4: add `ranked_YYYY-MM-DD.csv`.
 - PRD section 3 and tech-doc section 7: correct the ARB rule once Q1 is answered.
