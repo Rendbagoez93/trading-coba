@@ -8,11 +8,14 @@ Read docs/prd-overview.md, docs/tech-doc.md and docs/workflow.md before changing
 - Tests: uv run pytest
 - Lint: uv run ruff check .
 - Format: uv run ruff format .
-- Run: uv run python -m idx_watchlist run
+- Check data: uv run python -m idx_watchlist check
+- Run (not built yet, Phase 6): uv run python -m idx_watchlist run
 
 ## Status
-Scaffold only: the modules in idx_watchlist/ and tests/ hold no logic yet.
-Build order is in docs/tech-doc.md section 12.
+Phases 0 to 5 of docs/planning.md are built: config, pricing, load with the `check`
+command, features, screen, volatility and model. report.py, scorecard.py and the `run`
+and `score` commands are not built yet (Phase 6), so /daily-run does not work.
+Phase 7 is the final verification.
 
 ## Hard rules
 - Use uv for packages. Do not use pip directly or edit uv.lock by hand.
@@ -34,5 +37,4 @@ Delegate by role:
 
 Order for a change: `planner`, then `coder`, then `reviewer`.
 
-Claude Code loads agents from `.claude/agents/`. `.agents/` holds identical copies
-for other tools. When you change one, change both.
+Claude Code loads agents from `.claude/agents/`. 

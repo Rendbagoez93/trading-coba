@@ -401,7 +401,7 @@ def predict(rows: pd.DataFrame, day: date, s: Settings) -> ModelResult
 
 Training rows are dated before `day`, passed both stages, and have all five ratios and a target.
 
-- [ ] Write the exact-fit test. With inputs in the order of `FEATURE_COLUMNS`, the made-up rule is `target = 0.01 + 0.02a - 0.01b + 0.03c + 0d + 0.04e`:
+- [x] Write the exact-fit test. With inputs in the order of `FEATURE_COLUMNS`, the made-up rule is `target = 0.01 + 0.02a - 0.01b + 0.03c + 0d + 0.04e`:
 
 | Training inputs | Target |
 |---|---|
@@ -415,15 +415,15 @@ Training rows are dated before `day`, passed both stages, and have all five rati
 
   - Today's stock with a = 1 and e = 1: gross 0.07, rank 1.
   - Today's stock with all inputs 0.5: gross 0.05, net 0.045147 (1.05 × 0.995378 - 1), rank 2.
-- [ ] Write the other tests:
+- [x] Write the other tests:
   - 6 training rows: `skipped_reason` is set, predictions are empty, no error.
   - No training rows at all: same behaviour.
   - A past row that failed a stage, given an extreme target, does not change the predictions.
   - A row dated on or after `day`, given an extreme target, does not change the predictions.
   - No candidates today: predictions are empty, no error.
-- [ ] See them fail, then write `model.py`.
+- [x] See them fail, then write `model.py`.
 
-**Exit:** `uv run pytest` passes. On the real files for 22 Dec, training uses 3 days and at most 193 rows, and gives 56 predictions. Record the exact row count here: ____.
+**Exit:** `uv run pytest` passes. On the real files for 22 Dec, training uses 3 days and at most 193 rows, and gives 56 predictions. Record the exact row count here: 190.
 
 ---
 
@@ -463,6 +463,7 @@ def append_scorecard(new_rows: pd.DataFrame, output_dir: Path) -> Path
   - Predicted gross 0.004 gives net -0.00064 and a "below fees" warning. Gross 0.006 gives no such warning.
   - `Bid` 0 or `Offer` 0 gives a "no bid" or "no offer" warning.
   - Regression skipped: its columns are blank and the header gives the reason.
+  - A ranked stock missing from `model.predictions` (a blank `ret` or `day_range`): it stays in screener order, its regression columns are blank, it gets a warning, and the header counts such stocks.
   - No stocks: the CSV has only the header.
 - [ ] See them fail, then write `report.py`.
 - [ ] Write the scorecard tests:
