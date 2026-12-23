@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff *)",
+      "PowerShell(uv run pytest *)",
+      "PowerShell(uv run ruff *)"
+    ],
+    "deny": [
+      "Edit(/data/raw/**)"
+    ]
+  }
+}

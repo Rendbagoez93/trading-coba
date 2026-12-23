@@ -1,0 +1,50 @@
+[data]
+raw_dir = "data/raw"
+output_dir = "output"
+
+[capital]
+amount_idr = 1_000_000
+lot_size = 100
+
+[fees]            # defaults until your actual rates are known
+buy_pct = 0.1815
+sell_pct = 0.2815
+
+[filters]         # untested starting values
+min_value_idr = 10_000_000_000
+min_frequency = 1000
+min_price = 100
+min_volatility_pct = 1.5
+exclude_symbols = []     # stock codes to skip, filled in by you
+
+[volatility]
+ewma_lambda = 0.94
+min_days_for_ewma = 20
+
+[model]
+volume_window = 20
+min_volume_days = 3
+pipeline_test_below_days = 120
+
+[output]
+top_n = 10
+
+# Regular board limits. Recheck after valid_until.
+[price_limits]
+valid_until = 2026-12-31
+tiers = [
+  { max_price = 10,      ara_idr = 1,  arb_idr = 1 },
+  { max_price = 14,      ara_pct = 35, arb_idr = 1 },
+  { max_price = 200,     ara_pct = 35, arb_pct = 7 },
+  { max_price = 5000,    ara_pct = 25, arb_pct = 7 },
+  { max_price = 1000000, ara_pct = 20, arb_pct = 7 },
+]
+
+[ticks]           # a price below `below` uses `size`
+table = [
+  { below = 200,     size = 1 },
+  { below = 500,     size = 2 },
+  { below = 2000,    size = 5 },
+  { below = 5000,    size = 10 },
+  { below = 1000000, size = 25 },
+]
