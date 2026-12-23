@@ -297,7 +297,7 @@ def screen(rows: pd.DataFrame, s: Settings) -> pd.DataFrame
 def rejection_counts(rows: pd.DataFrame, day: date) -> pd.Series    # reason -> count
 ```
 
-- [ ] Write the feature tests:
+- [x] Write the feature tests:
 
 | Case | Expected | Working |
 |---|---|---|
@@ -309,15 +309,15 @@ def rejection_counts(rows: pd.DataFrame, day: date) -> pd.Series    # reason -> 
 | High equals low | `close_position` 0.5 | |
 | `Sebelumnya` 0 | `ret` and `day_range` blank, no error | |
 
-- [ ] Write the target tests:
+- [x] Write the target tests:
   - Next day opens at 1,050 and closes at 1,065: 0.0142857 (15 / 1,050).
   - No open price the next day: blank.
   - Stock present on days 1 and 3 but not on day 2: day 1 is blank and does not use day 3.
   - Day 2 is in `gaps`: every day 1 target is blank.
   - The latest day: always blank.
-- [ ] Write the look-ahead test: multiply every price and volume on day *t+1* by 10. The five ratios for day *t* and earlier are unchanged.
-- [ ] See them fail, then write `features.py`.
-- [ ] Write the screener tests. Start from the workflow section 4 row, which passes, and change one value at a time:
+- [x] Write the look-ahead test: multiply every price and volume on day *t+1* by 10. The five ratios for day *t* and earlier are unchanged.
+- [x] See them fail, then write `features.py`.
+- [x] Write the screener tests. Start from the workflow section 4 row, which passes, and change one value at a time:
 
 | Changed value | Passes | Fails |
 |---|---|---|
@@ -329,8 +329,8 @@ def rejection_counts(rows: pd.DataFrame, day: date) -> pd.Series    # reason -> 
 
   - A row failing two filters shows both reasons.
   - Every row with `passed_screen` false has a reason. Every passing row has an empty one.
-- [ ] See them fail, then write `screen.py`.
-- [ ] Compare the real data with a one-off, read-only `uv run python -c` command. Do not save a script.
+- [x] See them fail, then write `screen.py`.
+- [x] Compare the real data with a one-off, read-only `uv run python -c` command. Do not save a script.
 
 **Exit:** `uv run pytest` passes. Real rows passing stage 1 are 84, 78, 64, 68, 81, 70 and 63.
 
@@ -353,7 +353,7 @@ def rank_candidates(rows: pd.DataFrame, day: date) -> pd.DataFrame
 
 **Watch for:** calculate volatility on **all** kept rows of a stock, not only on days it passed the screener. "Days" means that stock's own rows up to day *t*.
 
-- [ ] Write the volatility tests:
+- [x] Write the volatility tests:
 
 | Returns of one stock | Expected on the last day | Working |
 |---|---|---|
@@ -365,8 +365,8 @@ def rank_candidates(rows: pd.DataFrame, day: date) -> pd.DataFrame
 
   - Look-ahead: changing the return on day *t+1* leaves the value for day *t* unchanged.
   - Two stocks in one table do not affect each other.
-- [ ] See them fail, then write `volatility.py`.
-- [ ] Write the ranking test:
+- [x] See them fail, then write `volatility.py`.
+- [x] Write the ranking test:
 
 | Stock | Close position | Surge | Flow | Volatility | Percentile ranks | Score | Rank |
 |---|---|---|---|---|---|---|---|
@@ -378,7 +378,7 @@ def rank_candidates(rows: pd.DataFrame, day: date) -> pd.DataFrame
   - BBBB and DDDD are equal, so the code decides.
   - A fifth stock with a blank `volume_surge` is not ranked and does not change these scores.
   - Rows from another date do not change these scores.
-- [ ] See them fail, then write `rank_candidates`.
+- [x] See them fail, then write `rank_candidates`.
 
 **Exit:** `uv run pytest` passes. Real rows passing both stages are 51, 61, 53, 58, 73, 63 and 56, and 56 stocks are ranked on 22 Dec.
 
